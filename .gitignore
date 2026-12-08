@@ -1,0 +1,39 @@
+# =========================================
+# 拾物集市（CampusBazaar）Git 忽略配置
+# =========================================
+
+# Java 编译产物（不要提交 .class 文件）
+*.class
+backend/out/
+out/
+build/
+target/
+
+# 第三方依赖 JAR（体积较大，请在本地下载后放到 backend/lib/）
+backend/lib/*.jar
+
+# 本地敏感配置（包含真实数据库密码的文件不要提交）
+*.local.properties
+db.local.properties
+.env
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak
+*.swp
+
+# IntelliJ IDEA / Eclipse / VS Code 本地配置
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+
+# Windows / macOS 系统生成的隐藏文件
+Thumbs.db
+desktop.ini
+.DS_Store
