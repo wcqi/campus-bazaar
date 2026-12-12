@@ -49,7 +49,7 @@
 ## 四、开发阶段进度
 
 - [x] **阶段 1**：项目目录、README、`.gitignore`、MySQL 建表脚本
-- [ ] **阶段 2**：Java 数据库连接和 JDBC 商品增删改查
+- [x] **阶段 2**：Java 数据库连接和 JDBC 商品增删改查
 - [ ] **阶段 3**：`HttpServer` 后端接口
 - [ ] **阶段 4**：原生网页前端并调用后端接口
 - [ ] **阶段 5**：用户注册登录和权限检查
@@ -68,4 +68,17 @@ Get-Content -Encoding UTF8 .\database\schema.sql | mysql -u root -p --default-ch
 
 ```powershell
 mysql -u root -p --default-character-set=utf8mb4 -e "USE campus_bazaar; SHOW TABLES; SELECT id, title, price, status FROM products;"
+```
+
+## 六、阶段 2：JDBC 数据库连接与商品 DAO
+
+后端使用 JDK 17 或更高版本。下载 MySQL Connector/J 并将其 JAR 放入 `backend/lib/`（依赖不提交到 Git）。数据库配置优先读取环境变量 `DB_URL`、`DB_USER`、`DB_PASSWORD`，其次读取项目根目录的 `db.local.properties`；可复制 `backend/db.local.properties.example` 到根目录并修改密码。未配置密码时默认为空。
+
+`DatabaseConfig.getConnection()` 提供 JDBC 连接；`ProductDao` 提供 `create`、`findById`、`findAll`、`search`、`update`、`deleteById` 操作。商品写入需提供已存在的 `sellerId` 和 `categoryId`，以满足数据库外键约束。DAO 不关闭调用方资源以外的对象；每个操作自行关闭连接、语句和结果集。
+
+PowerShell 编译示例（从项目根目录运行）：
+
+```powershell
+$sources = Get-ChildItem .\backend\src -Recurse -Filter *.java | ForEach-Object FullName
+javac -encoding UTF-8 -d .\backend\out $sources
 ```

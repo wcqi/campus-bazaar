@@ -1,0 +1,4 @@
+# Copy to db.local.properties and fill in your local MySQL credentials.
+db.url=jdbc:mysql://localhost:3306/campus_bazaar?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+db.user=root
+db.password=change-me
