@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>发布闲置 - 拾物集市（CampusBazaar）</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">拾</span>
+        <span>拾物集市 · CampusBazaar</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link" href="../index.html">浏览商品</a>
+        <a class="nav-link active" href="publish.html">发布闲置</a>
+        <span id="healthBadge" class="status-pill">● 检查服务中...</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="breadcrumb">
+      <a href="../index.html">← 返回商品列表</a>
+    </div>
+
+    <section class="form-card">
+      <h1 id="pageTitle">发布闲置商品</h1>
+      <p id="pageSubtitle" class="form-subtitle">填写商品信息后提交到后端保存，方便校内同学浏览与联系。</p>
+
+      <div id="pageAlert" class="alert hidden"></div>
+
+      <form id="productForm">
+        <div class="form-field">
+          <label for="titleInput">商品标题 <span class="required">*</span></label>
+          <input id="titleInput" type="text" maxlength="100" placeholder="例如：Java核心技术 卷I（第12版）九成新" required />
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="categorySelect">商品分类 <span class="required">*</span></label>
+            <select id="categorySelect" required>
+              <option value="">正在加载分类...</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="priceInput">售价（元） <span class="required">*</span></label>
+            <input id="priceInput" type="number" step="0.01" min="0.01" placeholder="例如：45.00" required />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="locationInput">校内交易地点</label>
+            <input id="locationInput" type="text" maxlength="100" placeholder="例如：图书馆一楼大厅 / 东区宿舍楼下" />
+          </div>
+
+          <div class="form-field">
+            <label for="sellerSelect">测试卖家（登录前临时选择） <span class="required">*</span></label>
+            <select id="sellerSelect" required>
+              <option value="2">张三同学（ID: 2）</option>
+              <option value="3">李四同学（ID: 3）</option>
+            </select>
+            <div class="field-hint">第 5 阶段实现注册登录后，将自动使用当前登录账号。</div>
+          </div>
+        </div>
+
+        <div id="editOnlyFields" class="form-grid hidden">
+          <div class="form-field">
+            <label for="statusSelect">商品状态</label>
+            <select id="statusSelect">
+              <option value="ON_SALE">在售</option>
+              <option value="RESERVED">已预订</option>
+              <option value="SOLD">已售出</option>
+              <option value="OFF_SHELF">已下架</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="offShelfReasonInput">下架原因（选填）</label>
+            <input id="offShelfReasonInput" type="text" maxlength="255" placeholder="下架商品时可填写说明" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="imageUrlInput">商品图片链接（选填）</label>
+          <input id="imageUrlInput" type="url" maxlength="255" placeholder="可粘贴网络图片 URL，留空则显示默认分类占位图" />
+        </div>
+
+        <div class="form-field">
+          <label for="descriptionInput">商品详情描述</label>
+          <textarea id="descriptionInput" placeholder="描述商品成色、购买时间、配件情况及可交易时间等"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary">确认发布</button>
+          <a id="cancelLink" class="btn btn-secondary" href="../index.html">取消返回</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/publish.js"></script>
+</body>
+</html>

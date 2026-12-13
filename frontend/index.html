@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拾物集市（CampusBazaar）- 校园二手交易平台</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">拾</span>
+        <span>拾物集市 · CampusBazaar</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link active" href="index.html">浏览商品</a>
+        <a class="btn btn-primary btn-sm" href="pages/publish.html">+ 发布闲置</a>
+        <span id="healthBadge" class="status-pill">● 检查服务中...</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <div>
+        <h1>校园闲置好物，线下轻松流转</h1>
+        <p>浏览同学发布的教材书籍、数码电子与寝室好物，支持按名称、分类与状态快速检索。</p>
+      </div>
+      <a class="btn btn-secondary" href="pages/publish.html">我要发布闲置 →</a>
+    </section>
+
+    <section class="filter-card">
+      <form id="searchForm" class="search-row">
+        <input id="keywordInput" type="text" placeholder="输入商品名称关键词（例如：Java、鼠标、书桌）" />
+        <select id="statusSelect" aria-label="商品状态筛选">
+          <option value="">全部状态</option>
+          <option value="ON_SALE">在售</option>
+          <option value="RESERVED">已预订</option>
+          <option value="SOLD">已售出</option>
+          <option value="OFF_SHELF">已下架</option>
+        </select>
+        <button type="submit" class="btn btn-primary">搜索</button>
+        <button type="button" id="resetBtn" class="btn btn-secondary">重置</button>
+      </form>
+
+      <div id="categoryPills" class="category-pills">
+        <button type="button" class="pill-btn active" data-category-id="">全部分类</button>
+      </div>
+    </section>
+
+    <div id="pageAlert" class="alert hidden"></div>
+
+    <div class="toolbar-meta">
+      <span id="resultCount">正在加载商品...</span>
+      <span id="activeFilterText"></span>
+    </div>
+
+    <section id="productGrid" class="product-grid"></section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

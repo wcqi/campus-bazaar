@@ -51,7 +51,7 @@
 - [x] **阶段 1**：项目目录、README、`.gitignore`、MySQL 建表脚本
 - [x] **阶段 2**：Java 数据库连接和 JDBC 商品增删改查
 - [x] **阶段 3**：`HttpServer` 后端接口
-- [ ] **阶段 4**：原生网页前端并调用后端接口
+- [x] **阶段 4**：原生网页前端并调用后端接口
 - [ ] **阶段 5**：用户注册登录和权限检查
 - [ ] **阶段 6**：收藏、购买意向和管理员功能
 - [ ] **阶段 7**：整理项目文档和完整运行说明
@@ -102,3 +102,14 @@ $sources = Get-ChildItem .\backend\src -Recurse -Filter *.java | ForEach-Object 
 javac -encoding UTF-8 -d .\backend\out $sources
 java -cp ".\backend\out;.\backend\lib\*" com.campusbazaar.Main
 ```
+
+## 八、阶段 4：原生网页前端并调用后端接口
+
+前端采用纯原生 HTML5 + CSS3 + JavaScript（位于 `frontend/` 目录），并由 `Main.java` 挂载的 `StaticFileHandler` 直接提供访问：
+
+- `frontend/index.html`：商品浏览首页，支持关键词搜索、分类筛选与状态筛选
+- `frontend/pages/detail.html`：商品详情页，支持快捷修改状态、跳转编辑与删除商品
+- `frontend/pages/publish.html`：发布新商品与编辑已有商品页（通过 `?id=` 切换编辑模式）
+- `frontend/js/api.js`：基于原生 `fetch` 封装所有 `/api/*` 请求与错误提示
+
+启动 `Main.java` 后，直接在浏览器打开 `http://localhost:8080/` 即可体验完整页面。

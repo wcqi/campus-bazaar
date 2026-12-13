@@ -3,11 +3,14 @@ package com.campusbazaar;
 import com.campusbazaar.handler.CategoryHandler;
 import com.campusbazaar.handler.HealthHandler;
 import com.campusbazaar.handler.ProductHandler;
+import com.campusbazaar.handler.StaticFileHandler;
 import com.campusbazaar.service.ProductService;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.concurrent.Executors;
 
 /**
@@ -29,18 +32,36 @@ public class Main {
         server.createContext("/api/categories", new CategoryHandler(productService));
         server.createContext("/api/products", new ProductHandler(productService));
 
+        // 挂载原生前端静态页面，启动后端后可直接访问 http://localhost:port
+        Path frontendDir = resolveFrontendDir();
+        if (frontendDir != null) {
+            server.createContext("/", new StaticFileHandler(frontendDir));
+        }
+
         // 使用固定大小线程池并发处理请求，避免单线程阻塞
         server.setExecutor(Executors.newFixedThreadPool(8));
         server.start();
 
         System.out.println("====================================================");
-        System.out.println("  拾物集市（CampusBazaar）后端服务已启动！");
-        System.out.println("  监听地址: http://localhost:" + port);
+        System.out.println("  拾物集市（CampusBazaar）服务已启动！");
+        System.out.println("  网页首页: http://localhost:" + port + "/");
         System.out.println("  健康检查: http://localhost:" + port + "/api/health");
         System.out.println("  商品分类: http://localhost:" + port + "/api/categories");
         System.out.println("  商品列表: http://localhost:" + port + "/api/products");
         System.out.println("  按 Ctrl + C 可停止服务");
         System.out.println("====================================================");
+    }
+
+    private static Path resolveFrontendDir() {
+        Path direct = Path.of("frontend");
+        if (Files.isDirectory(direct)) {
+            return direct;
+        }
+        Path parent = Path.of("..", "frontend");
+        if (Files.isDirectory(parent)) {
+            return parent;
+        }
+        return null;
     }
 
     private static int resolvePort() {
