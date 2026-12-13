@@ -52,7 +52,7 @@
 - [x] **阶段 2**：Java 数据库连接和 JDBC 商品增删改查
 - [x] **阶段 3**：`HttpServer` 后端接口
 - [x] **阶段 4**：原生网页前端并调用后端接口
-- [ ] **阶段 5**：用户注册登录和权限检查
+- [x] **阶段 5**：用户注册登录和权限检查
 - [ ] **阶段 6**：收藏、购买意向和管理员功能
 - [ ] **阶段 7**：整理项目文档和完整运行说明
 
@@ -113,3 +113,16 @@ java -cp ".\backend\out;.\backend\lib\*" com.campusbazaar.Main
 - `frontend/js/api.js`：基于原生 `fetch` 封装所有 `/api/*` 请求与错误提示
 
 启动 `Main.java` 后，直接在浏览器打开 `http://localhost:8080/` 即可体验完整页面。
+
+## 九、阶段 5：用户注册登录与权限检查
+
+1. **认证接口**（位于 `AuthHandler` / `AuthService`，使用 SHA-256 校验密码并签发内存 Bearer Token）：
+   - `POST /api/auth/register`：注册普通用户（自动登录）
+   - `POST /api/auth/login`：用户登录
+   - `POST /api/auth/logout`：退出登录
+   - `GET /api/auth/me`：获取当前登录用户信息
+2. **权限校验**：
+   - 浏览商品与详情无需登录；
+   - 发布商品（`POST /api/products`）要求已登录，卖家自动绑定当前用户；
+   - 修改、改状态、删除商品（`PUT` / `DELETE /api/products/{id}`）要求是商品发布者本人或管理员（`ADMIN`），否则返回 `403`。
+3. **新增页面**：`frontend/pages/login.html`、`frontend/pages/register.html`、`frontend/pages/my-products.html`。

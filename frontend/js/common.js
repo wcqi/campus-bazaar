@@ -1,5 +1,5 @@
 /**
- * 前端公共工具函数：状态中文映射、XSS 转义、金额/时间格式化、顶部状态检查。
+ * 前端公共工具函数：状态中文映射、XSS 转义、金额格式化、顶部登录导航渲染与权限辅助。
  */
 (function (global) {
   const STATUS_TEXT = {
@@ -9,7 +9,19 @@
     OFF_SHELF: "已下架",
   };
 
-  /** HTML 特殊字符转义，防止商品标题/描述中的标签注入页面。 */
+  function isSubPage() {
+    return global.location.pathname.includes("/pages/");
+  }
+
+  function pageUrl(pageName) {
+    return isSubPage() ? pageName : `pages/${pageName}`;
+  }
+
+  function homeUrl() {
+    return isSubPage() ? "../index.html" : "index.html";
+  }
+
+  /** HTML 特殊字符转义，防止 XSS 注入。 */
   function escapeHtml(value) {
     if (value === null || value === undefined) {
       return "";
@@ -22,18 +34,15 @@
       .replace(/'/g, "&#39;");
   }
 
-  /** 将后端英文状态码转为页面展示的中文标签。 */
   function formatStatus(status) {
     return STATUS_TEXT[status] || status || "未知";
   }
 
-  /** 统一金额显示为两位小数，例如 45.00。 */
   function formatPrice(price) {
     const num = Number(price);
     return Number.isFinite(num) ? num.toFixed(2) : "0.00";
   }
 
-  /** 在页面横幅区域展示提示信息（info / success / error）。 */
   function showAlert(element, message, type = "info") {
     if (!element) {
       return;
@@ -50,7 +59,6 @@
     element.classList.add("hidden");
   }
 
-  /** 探测 /api/health 并更新导航栏右上角连接状态徽章。 */
   async function updateHealthBadge(badgeEl) {
     if (!badgeEl) {
       return;
@@ -66,7 +74,64 @@
     }
   }
 
-  /** 构造分类 id -> name 查找表，方便在商品卡片和详情中显示中文分类名。 */
+  /** 渲染导航栏的用户登录状态区域（登录/注册 或 昵称/我的发布/退出）。 */
+  function renderAuthNav(containerEl) {
+    if (!containerEl) {
+      return;
+    }
+    const user = global.CampusApi.getCurrentUser();
+    const token = global.CampusApi.getToken();
+
+    if (!user || !token) {
+      const loginTarget = `${pageUrl("login.html")}?redirect=${encodeURIComponent(global.location.href)}`;
+      containerEl.innerHTML = `
+        <a class="nav-link" href="${loginTarget}">登录</a>
+        <a class="btn btn-secondary btn-sm" href="${pageUrl("register.html")}">注册</a>`;
+      return;
+    }
+
+    const adminTag = user.role === "ADMIN" ? `<span class="role-tag">管理员</span>` : "";
+    containerEl.innerHTML = `
+      <a class="nav-link" href="${pageUrl("my-products.html")}">我的发布</a>
+      <span class="user-chip">${escapeHtml(user.nickname || user.username)}${adminTag}</span>
+      <button type="button" id="logoutNavBtn" class="btn btn-secondary btn-sm">退出</button>`;
+
+    const logoutBtn = containerEl.querySelector("#logoutNavBtn");
+    logoutBtn.addEventListener("click", async () => {
+      await global.CampusApi.logout();
+      global.location.reload();
+    });
+  }
+
+  /** 若本地已有 Token，向后端核实一次登录状态（服务重启导致内存会话失效时自动清理）。 */
+  async function syncAuthSession(containerEl) {
+    renderAuthNav(containerEl);
+    if (!global.CampusApi.getToken()) {
+      return null;
+    }
+    try {
+      const res = await global.CampusApi.getMe();
+      renderAuthNav(containerEl);
+      return res.data;
+    } catch (err) {
+      renderAuthNav(containerEl);
+      return null;
+    }
+  }
+
+  /** 判断当前登录用户是否有权管理指定商品（卖家本人或管理员）。 */
+  function isOwnerOrAdmin(product, user) {
+    if (!product || !user) {
+      return false;
+    }
+    return Number(product.sellerId) === Number(user.id) || user.role === "ADMIN";
+  }
+
+  function buildLoginUrl(redirectTarget) {
+    const target = redirectTarget || global.location.href;
+    return `${pageUrl("login.html")}?redirect=${encodeURIComponent(target)}`;
+  }
+
   function buildCategoryMap(categories) {
     const map = new Map();
     for (const cat of categories || []) {
@@ -75,7 +140,6 @@
     return map;
   }
 
-  /** 构建带容错的图片区域 HTML（无图片或加载失败时显示整洁的分类占位图）。 */
   function renderMediaHtml(imageUrl, title, categoryName) {
     const safeCat = escapeHtml(categoryName || "校园闲置");
     const placeholderHtml = `
@@ -100,12 +164,18 @@
 
   global.CampusCommon = {
     STATUS_TEXT,
+    homeUrl,
+    pageUrl,
     escapeHtml,
     formatStatus,
     formatPrice,
     showAlert,
     hideAlert,
     updateHealthBadge,
+    renderAuthNav,
+    syncAuthSession,
+    isOwnerOrAdmin,
+    buildLoginUrl,
     buildCategoryMap,
     renderMediaHtml,
   };

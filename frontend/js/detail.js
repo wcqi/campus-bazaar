@@ -1,20 +1,34 @@
 /**
- * 商品详情页逻辑：展示详情、切换商品状态、跳转编辑、删除商品。
+ * 商品详情页逻辑：展示详情与卖家联系方式；仅卖家本人或管理员可见编辑/改状态/删除按钮。
  */
 (function () {
-  const { escapeHtml, formatStatus, formatPrice, showAlert, hideAlert, updateHealthBadge, buildCategoryMap, renderMediaHtml } =
-    window.CampusCommon;
+  const {
+    escapeHtml,
+    formatStatus,
+    formatPrice,
+    showAlert,
+    hideAlert,
+    updateHealthBadge,
+    syncAuthSession,
+    isOwnerOrAdmin,
+    buildLoginUrl,
+    buildCategoryMap,
+    renderMediaHtml,
+  } = window.CampusCommon;
 
   const healthBadgeEl = document.getElementById("healthBadge");
+  const authNavEl = document.getElementById("authNav");
   const pageAlertEl = document.getElementById("pageAlert");
   const detailContainerEl = document.getElementById("detailContainer");
 
   const params = new URLSearchParams(window.location.search);
   const productId = params.get("id");
   let categoryMap = new Map();
+  let currentUser = null;
 
   async function init() {
     updateHealthBadge(healthBadgeEl);
+    currentUser = await syncAuthSession(authNavEl);
 
     if (!productId || !/^\d+$/.test(productId)) {
       detailContainerEl.innerHTML = `<p>商品 ID 无效，请返回首页重新选择。</p>`;
@@ -50,9 +64,36 @@
   function renderDetail(product) {
     const categoryName = categoryMap.get(Number(product.categoryId)) || `分类 #${product.categoryId}`;
     const statusCode = product.status || "ON_SALE";
+    const canManage = isOwnerOrAdmin(product, currentUser);
 
     document.title = `${product.title} - 拾物集市`;
     detailContainerEl.className = "detail-layout";
+
+    const manageHtml = canManage
+      ? `
+        <div class="action-group">
+          <a class="btn btn-primary" href="publish.html?id=${encodeURIComponent(product.id)}">编辑商品</a>
+          <button type="button" id="deleteBtn" class="btn btn-danger">删除商品</button>
+        </div>
+
+        <div class="status-switcher">
+          <span style="font-size:0.86rem; color:var(--text-muted); align-self:center;">快捷改状态：</span>
+          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="ON_SALE">设为在售</button>
+          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="RESERVED">设为已预订</button>
+          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="SOLD">设为已售出</button>
+          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="OFF_SHELF">下架商品</button>
+        </div>`
+      : `
+        <div class="action-group">
+          <span style="font-size:0.9rem; color:var(--text-muted);">
+            ${
+              currentUser
+                ? "当前商品由其他同学发布，仅发布者本人或管理员可编辑、下架或删除。"
+                : `如需发布或管理自己的商品，请先 <a href="${buildLoginUrl()}" style="color:var(--primary); text-decoration:underline;">登录账号</a>。`
+            }
+          </span>
+        </div>`;
+
     detailContainerEl.innerHTML = `
       <div class="detail-media">
         ${renderMediaHtml(product.imageUrl, product.title, categoryName)}
@@ -75,12 +116,20 @@
             <strong>${escapeHtml(product.campusLocation || "校内面议")}</strong>
           </div>
           <div>
-            <span class="label">卖家 ID（第 5 阶段接入昵称）</span>
-            <strong>用户 #${escapeHtml(product.sellerId)}</strong>
+            <span class="label">卖家昵称</span>
+            <strong>${escapeHtml(product.sellerNickname || "用户 #" + product.sellerId)}</strong>
+          </div>
+          <div>
+            <span class="label">卖家联系方式</span>
+            <strong>${escapeHtml(product.sellerContact || "暂未留联系方式")}</strong>
           </div>
           <div>
             <span class="label">发布时间</span>
             <strong>${escapeHtml(product.createdAt || "-")}</strong>
+          </div>
+          <div>
+            <span class="label">最后更新</span>
+            <strong>${escapeHtml(product.updatedAt || "-")}</strong>
           </div>
         </div>
 
@@ -95,21 +144,12 @@
           <p>${escapeHtml(product.description || "卖家暂未填写更多描述。")}</p>
         </div>
 
-        <div class="action-group">
-          <a class="btn btn-primary" href="publish.html?id=${encodeURIComponent(product.id)}">编辑商品</a>
-          <button type="button" id="deleteBtn" class="btn btn-danger">删除商品</button>
-        </div>
-
-        <div class="status-switcher">
-          <span style="font-size:0.86rem; color:var(--text-muted); align-self:center;">快捷改状态：</span>
-          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="ON_SALE">设为在售</button>
-          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="RESERVED">设为已预订</button>
-          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="SOLD">设为已售出</button>
-          <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="OFF_SHELF">下架商品</button>
-        </div>
+        ${manageHtml}
       </div>`;
 
-    bindActions(product);
+    if (canManage) {
+      bindActions(product);
+    }
   }
 
   function bindActions(product) {

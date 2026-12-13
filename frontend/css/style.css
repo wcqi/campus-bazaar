@@ -628,6 +628,59 @@ textarea {
   margin-top: 12px;
 }
 
+/* 登录状态与用户导航区 */
+.auth-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.role-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+}
+
+.auth-card {
+  max-width: 480px;
+}
+
+.demo-accounts {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px dashed var(--border);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.demo-accounts strong {
+  color: var(--text);
+}
+
+.demo-fill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 @media (max-width: 768px) {
   .search-row,
   .detail-layout,

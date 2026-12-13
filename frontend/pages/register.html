@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>注册账号 - 拾物集市（CampusBazaar）</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">拾</span>
+        <span>拾物集市 · CampusBazaar</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link" href="../index.html">浏览商品</a>
+        <a class="btn btn-secondary btn-sm" href="login.html">已有账号去登录</a>
+        <span id="healthBadge" class="status-pill">● 检查服务中...</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="breadcrumb">
+      <a href="../index.html">← 返回商品列表</a>
+    </div>
+
+    <section class="form-card auth-card" style="max-width: 560px;">
+      <h1>注册拾物集市账号</h1>
+      <p class="form-subtitle">填写校园基本信息，注册后将自动登录。</p>
+
+      <div id="pageAlert" class="alert hidden"></div>
+
+      <form id="registerForm">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="usernameInput">用户名 <span class="required">*</span></label>
+            <input id="usernameInput" type="text" maxlength="30" placeholder="3~30位字母、数字或下划线" required />
+          </div>
+
+          <div class="form-field">
+            <label for="nicknameInput">展示昵称 <span class="required">*</span></label>
+            <input id="nicknameInput" type="text" maxlength="50" placeholder="例如：王五同学" required />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="passwordInput">密码 <span class="required">*</span></label>
+            <input id="passwordInput" type="password" maxlength="32" placeholder="6~32位密码" required />
+          </div>
+
+          <div class="form-field">
+            <label for="confirmPasswordInput">确认密码 <span class="required">*</span></label>
+            <input id="confirmPasswordInput" type="password" maxlength="32" placeholder="再次输入密码" required />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="studentIdInput">学号（选填）</label>
+            <input id="studentIdInput" type="text" maxlength="30" placeholder="例如：20240103" />
+          </div>
+
+          <div class="form-field">
+            <label for="contactInput">联系方式（建议填写）</label>
+            <input id="contactInput" type="text" maxlength="100" placeholder="例如：wechat:wangwu_24" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="flex:1;">注册并登录</button>
+          <a class="btn btn-secondary" href="login.html">已有账号登录</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/register.js"></script>
+</body>
+</html>

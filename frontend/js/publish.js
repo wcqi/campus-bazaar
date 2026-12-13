@@ -1,12 +1,15 @@
 /**
  * 发布与编辑商品页逻辑：
- * - 无 ?id= 参数时：发布新商品（POST /api/products）
- * - 带 ?id= 参数时：回显已有商品并保存修改（PUT /api/products/{id}）
+ * - 校验登录状态，未登录时引导前往登录页
+ * - 无 ?id= 参数时：由当前登录用户发布新商品（POST /api/products）
+ * - 带 ?id= 参数时：校验是否有权编辑（卖家本人或管理员），回显并保存修改（PUT /api/products/{id}）
  */
 (function () {
-  const { escapeHtml, showAlert, hideAlert, updateHealthBadge } = window.CampusCommon;
+  const { escapeHtml, showAlert, hideAlert, updateHealthBadge, syncAuthSession, isOwnerOrAdmin, buildLoginUrl } =
+    window.CampusCommon;
 
   const healthBadgeEl = document.getElementById("healthBadge");
+  const authNavEl = document.getElementById("authNav");
   const pageTitleEl = document.getElementById("pageTitle");
   const pageSubtitleEl = document.getElementById("pageSubtitle");
   const pageAlertEl = document.getElementById("pageAlert");
@@ -16,7 +19,7 @@
   const categorySelectEl = document.getElementById("categorySelect");
   const priceInputEl = document.getElementById("priceInput");
   const locationInputEl = document.getElementById("locationInput");
-  const sellerSelectEl = document.getElementById("sellerSelect");
+  const publisherHintEl = document.getElementById("publisherHint");
   const editOnlyFieldsEl = document.getElementById("editOnlyFields");
   const statusSelectEl = document.getElementById("statusSelect");
   const offShelfReasonInputEl = document.getElementById("offShelfReasonInput");
@@ -31,6 +34,18 @@
 
   async function init() {
     updateHealthBadge(healthBadgeEl);
+    const currentUser = await syncAuthSession(authNavEl);
+
+    if (!currentUser) {
+      showAlert(pageAlertEl, "发布或编辑商品前请先登录，3 秒后将自动跳转登录页...", "info");
+      submitBtnEl.disabled = true;
+      window.setTimeout(() => {
+        window.location.href = buildLoginUrl();
+      }, 1200);
+      return;
+    }
+
+    publisherHintEl.textContent = `当前发布账号：${currentUser.nickname || currentUser.username}`;
     await loadCategories();
 
     if (isEditMode) {
@@ -45,7 +60,7 @@
       document.title = `编辑商品 #${editId} - 拾物集市`;
       editOnlyFieldsEl.classList.remove("hidden");
       cancelLinkEl.href = `detail.html?id=${encodeURIComponent(editId)}`;
-      await loadProductForEdit(editId);
+      await loadProductForEdit(editId, currentUser);
     }
   }
 
@@ -63,15 +78,19 @@
     }
   }
 
-  async function loadProductForEdit(id) {
+  async function loadProductForEdit(id, currentUser) {
     try {
       const res = await window.CampusApi.getProduct(id);
       const p = res.data;
+      if (!isOwnerOrAdmin(p, currentUser)) {
+        showAlert(pageAlertEl, "无权编辑他人发布的商品", "error");
+        submitBtnEl.disabled = true;
+        return;
+      }
       titleInputEl.value = p.title || "";
       categorySelectEl.value = p.categoryId ? String(p.categoryId) : "";
       priceInputEl.value = p.price !== undefined && p.price !== null ? String(p.price) : "";
       locationInputEl.value = p.campusLocation || "";
-      sellerSelectEl.value = p.sellerId ? String(p.sellerId) : "2";
       statusSelectEl.value = p.status || "ON_SALE";
       offShelfReasonInputEl.value = p.offShelfReason || "";
       imageUrlInputEl.value = p.imageUrl || "";
@@ -89,7 +108,6 @@
     const title = titleInputEl.value.trim();
     const categoryId = Number(categorySelectEl.value);
     const price = Number(priceInputEl.value);
-    const sellerId = Number(sellerSelectEl.value);
 
     if (!title) {
       showAlert(pageAlertEl, "请输入商品标题", "error");
@@ -105,7 +123,6 @@
     }
 
     const payload = {
-      sellerId,
       categoryId,
       title,
       price,

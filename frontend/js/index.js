@@ -2,10 +2,20 @@
  * 首页逻辑：加载分类、按关键词/分类/状态搜索商品并渲染商品卡片列表。
  */
 (function () {
-  const { escapeHtml, formatStatus, formatPrice, showAlert, hideAlert, updateHealthBadge, buildCategoryMap, renderMediaHtml } =
-    window.CampusCommon;
+  const {
+    escapeHtml,
+    formatStatus,
+    formatPrice,
+    showAlert,
+    hideAlert,
+    updateHealthBadge,
+    syncAuthSession,
+    buildCategoryMap,
+    renderMediaHtml,
+  } = window.CampusCommon;
 
   const healthBadgeEl = document.getElementById("healthBadge");
+  const authNavEl = document.getElementById("authNav");
   const searchFormEl = document.getElementById("searchForm");
   const keywordInputEl = document.getElementById("keywordInput");
   const statusSelectEl = document.getElementById("statusSelect");
@@ -21,6 +31,7 @@
 
   async function init() {
     updateHealthBadge(healthBadgeEl);
+    syncAuthSession(authNavEl);
     await loadCategories();
     await loadProducts();
   }
@@ -103,7 +114,7 @@
               <h3 class="product-title">${escapeHtml(item.title)}</h3>
               <div class="product-price">¥${formatPrice(item.price)}</div>
               <div class="product-meta">
-                <span>分类：${escapeHtml(categoryName)}</span>
+                <span>分类：${escapeHtml(categoryName)} · 卖家：${escapeHtml(item.sellerNickname || "用户 #" + item.sellerId)}</span>
                 <span>交易地点：${escapeHtml(item.campusLocation || "校内面议")}</span>
                 <span>发布时间：${escapeHtml(item.createdAt || "-")}</span>
               </div>

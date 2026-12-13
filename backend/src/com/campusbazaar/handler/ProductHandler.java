@@ -4,6 +4,8 @@ import com.campusbazaar.common.ApiException;
 import com.campusbazaar.common.HttpUtil;
 import com.campusbazaar.common.JsonUtil;
 import com.campusbazaar.model.Product;
+import com.campusbazaar.model.User;
+import com.campusbazaar.service.AuthService;
 import com.campusbazaar.service.ProductService;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -22,9 +24,11 @@ import java.util.Map;
  */
 public class ProductHandler implements HttpHandler {
     private final ProductService productService;
+    private final AuthService authService;
 
-    public ProductHandler(ProductService productService) {
+    public ProductHandler(ProductService productService, AuthService authService) {
         this.productService = productService;
+        this.authService = authService;
     }
 
     @Override
@@ -59,16 +63,18 @@ public class ProductHandler implements HttpHandler {
             String title = query.get("title");
             String status = query.get("status");
             Long categoryId = parseOptionalPositiveLong(query.get("categoryId"), "categoryId");
+            Long sellerId = parseOptionalPositiveLong(query.get("sellerId"), "sellerId");
 
-            List<Product> products = productService.searchProducts(title, categoryId, status);
+            List<Product> products = productService.searchProducts(title, categoryId, status, sellerId);
             HttpUtil.sendSuccess(exchange, "查询商品列表成功", products);
             return;
         }
 
         if ("POST".equals(method)) {
+            User currentUser = authService.requireLogin(exchange);
             String requestBody = HttpUtil.readRequestBody(exchange);
             Map<String, Object> body = JsonUtil.parseObject(requestBody);
-            Product created = productService.createProduct(body);
+            Product created = productService.createProduct(body, currentUser);
             HttpUtil.sendSuccess(exchange, 201, "发布商品成功", created);
             return;
         }
@@ -84,15 +90,17 @@ public class ProductHandler implements HttpHandler {
         }
 
         if ("PUT".equals(method)) {
+            User currentUser = authService.requireLogin(exchange);
             String requestBody = HttpUtil.readRequestBody(exchange);
             Map<String, Object> body = JsonUtil.parseObject(requestBody);
-            Product updated = productService.updateProduct(productId, body);
+            Product updated = productService.updateProduct(productId, body, currentUser);
             HttpUtil.sendSuccess(exchange, "更新商品成功", updated);
             return;
         }
 
         if ("DELETE".equals(method)) {
-            productService.deleteProduct(productId);
+            User currentUser = authService.requireLogin(exchange);
+            productService.deleteProduct(productId, currentUser);
             HttpUtil.sendSuccess(exchange, "删除商品成功", Map.of("id", productId));
             return;
         }

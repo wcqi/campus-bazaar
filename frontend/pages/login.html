@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 - 拾物集市（CampusBazaar）</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">拾</span>
+        <span>拾物集市 · CampusBazaar</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link" href="../index.html">浏览商品</a>
+        <a class="btn btn-secondary btn-sm" href="register.html">去注册</a>
+        <span id="healthBadge" class="status-pill">● 检查服务中...</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="breadcrumb">
+      <a href="../index.html">← 返回商品列表</a>
+    </div>
+
+    <section class="form-card auth-card">
+      <h1>登录拾物集市</h1>
+      <p class="form-subtitle">登录后即可发布闲置商品、管理自己发布的物品。</p>
+
+      <div id="pageAlert" class="alert hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-field">
+          <label for="usernameInput">用户名 <span class="required">*</span></label>
+          <input id="usernameInput" type="text" placeholder="请输入登录用户名" required />
+        </div>
+
+        <div class="form-field">
+          <label for="passwordInput">密码 <span class="required">*</span></label>
+          <input id="passwordInput" type="password" placeholder="请输入密码" required />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary" style="flex:1;">立即登录</button>
+          <a class="btn btn-secondary" href="register.html">注册新账号</a>
+        </div>
+      </form>
+
+      <div class="demo-accounts">
+        <div><strong>内置测试账号（密码均为 123456）：</strong></div>
+        <div class="demo-fill-row">
+          <button type="button" class="btn btn-secondary btn-sm quick-fill" data-user="zhangsan">填入 张三同学</button>
+          <button type="button" class="btn btn-secondary btn-sm quick-fill" data-user="lisi">填入 李四同学</button>
+          <button type="button" class="btn btn-secondary btn-sm quick-fill" data-user="admin">填入 管理员</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/login.js"></script>
+</body>
+</html>

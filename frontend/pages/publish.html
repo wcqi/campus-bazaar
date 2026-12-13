@@ -16,6 +16,7 @@
       <nav class="nav-actions">
         <a class="nav-link" href="../index.html">浏览商品</a>
         <a class="nav-link active" href="publish.html">发布闲置</a>
+        <span id="authNav" class="auth-nav"></span>
         <span id="healthBadge" class="status-pill">● 检查服务中...</span>
       </nav>
     </div>
@@ -52,20 +53,10 @@
           </div>
         </div>
 
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="locationInput">校内交易地点</label>
-            <input id="locationInput" type="text" maxlength="100" placeholder="例如：图书馆一楼大厅 / 东区宿舍楼下" />
-          </div>
-
-          <div class="form-field">
-            <label for="sellerSelect">测试卖家（登录前临时选择） <span class="required">*</span></label>
-            <select id="sellerSelect" required>
-              <option value="2">张三同学（ID: 2）</option>
-              <option value="3">李四同学（ID: 3）</option>
-            </select>
-            <div class="field-hint">第 5 阶段实现注册登录后，将自动使用当前登录账号。</div>
-          </div>
+        <div class="form-field">
+          <label for="locationInput">校内交易地点</label>
+          <input id="locationInput" type="text" maxlength="100" placeholder="例如：图书馆一楼大厅 / 东区宿舍楼下" />
+          <div id="publisherHint" class="field-hint">发布人将自动绑定为当前登录账号。</div>
         </div>
 
         <div id="editOnlyFields" class="form-grid hidden">

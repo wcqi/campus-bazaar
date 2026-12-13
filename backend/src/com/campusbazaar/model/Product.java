@@ -33,6 +33,10 @@ public class Product implements Jsonable {
     private LocalDateTime createdAt;
     /** 商品最后更新时间。 */
     private LocalDateTime updatedAt;
+    /** 卖家展示昵称（联表查询 users 获得，非 products 表字段）。 */
+    private String sellerNickname;
+    /** 卖家联系方式（联表查询 users 获得，非 products 表字段）。 */
+    private String sellerContact;
 
     /** 获取商品主键。 */
     public long getId() { return id; }
@@ -60,12 +64,18 @@ public class Product implements Jsonable {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public String getSellerNickname() { return sellerNickname; }
+    public void setSellerNickname(String sellerNickname) { this.sellerNickname = sellerNickname; }
+    public String getSellerContact() { return sellerContact; }
+    public void setSellerContact(String sellerContact) { this.sellerContact = sellerContact; }
 
     @Override
     public Map<String, Object> toMap() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("id", id);
         map.put("sellerId", sellerId);
+        map.put("sellerNickname", sellerNickname);
+        map.put("sellerContact", sellerContact);
         map.put("categoryId", categoryId);
         map.put("title", title);
         map.put("description", description);

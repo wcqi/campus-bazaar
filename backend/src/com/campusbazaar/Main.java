@@ -1,9 +1,11 @@
 package com.campusbazaar;
 
+import com.campusbazaar.handler.AuthHandler;
 import com.campusbazaar.handler.CategoryHandler;
 import com.campusbazaar.handler.HealthHandler;
 import com.campusbazaar.handler.ProductHandler;
 import com.campusbazaar.handler.StaticFileHandler;
+import com.campusbazaar.service.AuthService;
 import com.campusbazaar.service.ProductService;
 import com.sun.net.httpserver.HttpServer;
 
@@ -22,6 +24,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         int port = resolvePort();
+        AuthService authService = new AuthService();
         ProductService productService = new ProductService();
 
         // 创建监听指定端口的 HttpServer，backlog=0 表示使用系统默认连接队列长度
@@ -29,8 +32,9 @@ public class Main {
 
         // 注册各功能路由；注意 /api/products 会同时匹配 /api/products 和 /api/products/{id}
         server.createContext("/api/health", new HealthHandler());
+        server.createContext("/api/auth", new AuthHandler(authService));
         server.createContext("/api/categories", new CategoryHandler(productService));
-        server.createContext("/api/products", new ProductHandler(productService));
+        server.createContext("/api/products", new ProductHandler(productService, authService));
 
         // 挂载原生前端静态页面，启动后端后可直接访问 http://localhost:port
         Path frontendDir = resolveFrontendDir();

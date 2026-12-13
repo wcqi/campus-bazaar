@@ -1,37 +1,69 @@
 /**
  * 后端 HTTP 接口调用封装（使用原生 fetch API）。
- * 所有页面共用此文件，后续第 5、6 阶段新增用户、收藏、购买意向接口也集中放在这里。
+ * 统一管理本地登录 Token（localStorage）与 Authorization 请求头。
  */
 (function (global) {
   const DEV_STATIC_PORTS = new Set(["5500", "5501", "5173", "3000"]);
+  const TOKEN_KEY = "campusbazaar_token";
+  const USER_KEY = "campusbazaar_user";
 
   function resolveApiBase() {
-    // 1. 允许通过 localStorage 手动指定后端地址（例如自定义端口时）
     const customBase = global.localStorage.getItem("campusbazaar_api_base");
     if (customBase && customBase.trim()) {
       return customBase.trim().replace(/\/$/, "");
     }
-    // 2. 通过后端 HttpServer 打开页面时直接走同源 /api；若是纯静态调试服务器则转到本地 8080
     if (global.location.protocol === "http:" || global.location.protocol === "https:") {
       if (DEV_STATIC_PORTS.has(global.location.port)) {
         return `${global.location.protocol}//${global.location.hostname}:8080/api`;
       }
       return "/api";
     }
-    // 3. 直接用浏览器打开本地 HTML 文件（file://）时默认连 localhost:8080
     return "http://localhost:8080/api";
   }
 
   const API_BASE = resolveApiBase();
 
-  /** 统一发送请求，解析后端返回的 {"success", "code", "message", "data"} JSON。 */
+  function getToken() {
+    return global.localStorage.getItem(TOKEN_KEY) || "";
+  }
+
+  function getCurrentUser() {
+    const raw = global.localStorage.getItem(USER_KEY);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      global.localStorage.removeItem(USER_KEY);
+      return null;
+    }
+  }
+
+  function saveSession(token, user) {
+    if (token) {
+      global.localStorage.setItem(TOKEN_KEY, token);
+    }
+    if (user) {
+      global.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    }
+  }
+
+  function clearSession() {
+    global.localStorage.removeItem(TOKEN_KEY);
+    global.localStorage.removeItem(USER_KEY);
+  }
+
+  /** 统一发送请求，自动携带 Bearer Token，并解析后端返回的 JSON。 */
   async function request(path, options = {}) {
+    const token = getToken();
+    const headers = {
+      ...(options.body ? { "Content-Type": "application/json; charset=UTF-8" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    };
+
     const config = {
       method: options.method || "GET",
-      headers: {
-        ...(options.body ? { "Content-Type": "application/json; charset=UTF-8" } : {}),
-        ...(options.headers || {}),
-      },
+      headers,
       body: options.body ? JSON.stringify(options.body) : undefined,
     };
 
@@ -49,18 +81,74 @@
       throw new Error(`后端响应格式异常（HTTP ${response.status}）`);
     }
 
+    if (response.status === 401 && !options.skipAuthReset) {
+      clearSession();
+    }
+
     if (!response.ok || !payload.success) {
-      throw new Error(payload.message || `请求失败（HTTP ${response.status}）`);
+      const error = new Error(payload.message || `请求失败（HTTP ${response.status}）`);
+      error.status = response.status;
+      throw error;
     }
     return payload;
   }
 
   global.CampusApi = {
     API_BASE,
+    getToken,
+    getCurrentUser,
+    saveSession,
+    clearSession,
 
     /** 检查后端服务与数据库状态。 */
     checkHealth() {
       return request("/health");
+    },
+
+    /** 用户注册。 */
+    async register(registerData) {
+      const res = await request("/auth/register", {
+        method: "POST",
+        body: registerData,
+        skipAuthReset: true,
+      });
+      if (res.data && res.data.token) {
+        saveSession(res.data.token, res.data.user);
+      }
+      return res;
+    },
+
+    /** 用户登录。 */
+    async login(loginData) {
+      const res = await request("/auth/login", {
+        method: "POST",
+        body: loginData,
+        skipAuthReset: true,
+      });
+      if (res.data && res.data.token) {
+        saveSession(res.data.token, res.data.user);
+      }
+      return res;
+    },
+
+    /** 退出登录并清理本地凭证。 */
+    async logout() {
+      try {
+        if (getToken()) {
+          await request("/auth/logout", { method: "POST", skipAuthReset: true });
+        }
+      } finally {
+        clearSession();
+      }
+    },
+
+    /** 校验当前 Token 并获取最新用户信息。 */
+    async getMe() {
+      const res = await request("/auth/me");
+      if (res.data) {
+        saveSession(getToken(), res.data);
+      }
+      return res;
     },
 
     /** 获取全部分类。 */
@@ -68,7 +156,7 @@
       return request("/categories");
     },
 
-    /** 按关键词、分类、状态查询商品列表。 */
+    /** 按关键词、分类、状态、卖家 ID 查询商品列表。 */
     listProducts(filters = {}) {
       const params = new URLSearchParams();
       if (filters.title && filters.title.trim()) {
@@ -80,6 +168,9 @@
       if (filters.status && filters.status.trim()) {
         params.set("status", filters.status.trim());
       }
+      if (filters.sellerId) {
+        params.set("sellerId", String(filters.sellerId));
+      }
       const query = params.toString();
       return request(query ? `/products?${query}` : "/products");
     },
@@ -89,17 +180,17 @@
       return request(`/products/${encodeURIComponent(id)}`);
     },
 
-    /** 发布新商品。 */
+    /** 发布新商品（需要已登录）。 */
     createProduct(productData) {
       return request("/products", { method: "POST", body: productData });
     },
 
-    /** 修改商品信息或商品状态。 */
+    /** 修改商品信息或商品状态（仅卖家本人或管理员）。 */
     updateProduct(id, productData) {
       return request(`/products/${encodeURIComponent(id)}`, { method: "PUT", body: productData });
     },
 
-    /** 删除商品。 */
+    /** 删除商品（仅卖家本人或管理员）。 */
     deleteProduct(id) {
       return request(`/products/${encodeURIComponent(id)}`, { method: "DELETE" });
     },

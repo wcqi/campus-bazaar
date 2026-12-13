@@ -6,6 +6,7 @@ import com.campusbazaar.dao.CategoryDao;
 import com.campusbazaar.dao.ProductDao;
 import com.campusbazaar.model.Category;
 import com.campusbazaar.model.Product;
+import com.campusbazaar.model.User;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -48,12 +49,17 @@ public class ProductService {
 
     /** 按商品标题关键词、分类 ID、状态筛选商品列表。 */
     public List<Product> searchProducts(String title, Long categoryId, String status) {
+        return searchProducts(title, categoryId, status, null);
+    }
+
+    /** 按商品标题关键词、分类 ID、状态与卖家 ID 筛选商品列表。 */
+    public List<Product> searchProducts(String title, Long categoryId, String status, Long sellerId) {
         String normalizedStatus = null;
         if (status != null && !status.isBlank()) {
             normalizedStatus = normalizeAndValidateStatus(status);
         }
         try {
-            return productDao.search(title, categoryId, normalizedStatus);
+            return productDao.search(title, categoryId, normalizedStatus, sellerId);
         } catch (SQLException e) {
             throw new ApiException(500, "查询商品列表失败: " + e.getMessage(), e);
         }
@@ -69,11 +75,10 @@ public class ProductService {
         }
     }
 
-    /** 校验请求参数并创建新商品，返回写入数据库后的完整商品信息。 */
-    public Product createProduct(Map<String, Object> body) {
-        Long sellerId = JsonUtil.getLong(body, "sellerId", "卖家ID（sellerId）");
-        if (sellerId == null || sellerId <= 0) {
-            throw new ApiException(400, "卖家ID（sellerId）不能为空且必须大于 0");
+    /** 校验请求参数并由当前登录用户发布新商品，忽略客户端传入的 sellerId 防止冒充他人。 */
+    public Product createProduct(Map<String, Object> body, User currentUser) {
+        if (currentUser == null) {
+            throw new ApiException(401, "请先登录后再发布商品");
         }
 
         Long categoryId = JsonUtil.getLong(body, "categoryId", "分类ID（categoryId）");
@@ -97,7 +102,7 @@ public class ProductService {
                 throw new ApiException(400, "商品分类不存在，categoryId=" + categoryId);
             }
             Product product = new Product();
-            product.setSellerId(sellerId);
+            product.setSellerId(currentUser.getId());
             product.setCategoryId(categoryId);
             product.setTitle(title);
             product.setDescription(description);
@@ -109,23 +114,16 @@ public class ProductService {
             long newId = productDao.create(product);
             return getProductById(newId);
         } catch (SQLIntegrityConstraintViolationException e) {
-            throw new ApiException(400, "关联的卖家或分类不存在，请确认 sellerId 和 categoryId 有效", e);
+            throw new ApiException(400, "关联的卖家或分类不存在，请确认分类有效", e);
         } catch (SQLException e) {
             throw new ApiException(500, "发布商品失败: " + e.getMessage(), e);
         }
     }
 
-    /** 根据 ID 更新商品信息；支持只传需要修改的字段（部分更新）。 */
-    public Product updateProduct(long id, Map<String, Object> body) {
+    /** 根据 ID 更新商品信息；仅商品发布者本人或管理员有权限修改。 */
+    public Product updateProduct(long id, Map<String, Object> body, User currentUser) {
         Product existing = getProductById(id);
-
-        if (body.containsKey("sellerId")) {
-            Long sellerId = JsonUtil.getLong(body, "sellerId", "卖家ID（sellerId）");
-            if (sellerId == null || sellerId <= 0) {
-                throw new ApiException(400, "卖家ID（sellerId）不能为空且必须大于 0");
-            }
-            existing.setSellerId(sellerId);
-        }
+        ensureOwnerOrAdmin(existing, currentUser, "无权修改他人发布的商品");
 
         if (body.containsKey("categoryId")) {
             Long categoryId = JsonUtil.getLong(body, "categoryId", "分类ID（categoryId）");
@@ -175,15 +173,16 @@ public class ProductService {
             }
             return getProductById(id);
         } catch (SQLIntegrityConstraintViolationException e) {
-            throw new ApiException(400, "关联的卖家或分类不存在，请确认 sellerId 和 categoryId 有效", e);
+            throw new ApiException(400, "关联的分类不存在，请确认 categoryId 有效", e);
         } catch (SQLException e) {
             throw new ApiException(500, "更新商品失败: " + e.getMessage(), e);
         }
     }
 
-    /** 根据 ID 删除商品；若商品已有收藏或购买意向关联，则提示改为下架。 */
-    public void deleteProduct(long id) {
-        getProductById(id);
+    /** 根据 ID 删除商品；仅商品发布者本人或管理员有权限删除。 */
+    public void deleteProduct(long id, User currentUser) {
+        Product existing = getProductById(id);
+        ensureOwnerOrAdmin(existing, currentUser, "无权删除他人发布的商品");
         try {
             boolean deleted = productDao.deleteById(id);
             if (!deleted) {
@@ -193,6 +192,15 @@ public class ProductService {
             throw new ApiException(409, "该商品已有收藏或购买意向记录，不能直接删除，请改为下架状态（OFF_SHELF）", e);
         } catch (SQLException e) {
             throw new ApiException(500, "删除商品失败: " + e.getMessage(), e);
+        }
+    }
+
+    private static void ensureOwnerOrAdmin(Product product, User currentUser, String deniedMessage) {
+        if (currentUser == null) {
+            throw new ApiException(401, "请先登录后再操作");
+        }
+        if (product.getSellerId() != currentUser.getId() && !currentUser.isAdmin()) {
+            throw new ApiException(403, deniedMessage);
         }
     }
 
