@@ -25,6 +25,7 @@ db.local.properties
 
 # IntelliJ IDEA / Eclipse / VS Code 本地配置
 .idea/
+.openidea/
 *.iml
 *.ipr
 *.iws

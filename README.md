@@ -50,7 +50,7 @@
 
 - [x] **阶段 1**：项目目录、README、`.gitignore`、MySQL 建表脚本
 - [x] **阶段 2**：Java 数据库连接和 JDBC 商品增删改查
-- [ ] **阶段 3**：`HttpServer` 后端接口
+- [x] **阶段 3**：`HttpServer` 后端接口
 - [ ] **阶段 4**：原生网页前端并调用后端接口
 - [ ] **阶段 5**：用户注册登录和权限检查
 - [ ] **阶段 6**：收藏、购买意向和管理员功能
@@ -81,4 +81,24 @@ PowerShell 编译示例（从项目根目录运行）：
 ```powershell
 $sources = Get-ChildItem .\backend\src -Recurse -Filter *.java | ForEach-Object FullName
 javac -encoding UTF-8 -d .\backend\out $sources
+```
+
+## 七、阶段 3：`HttpServer` 后端接口
+
+使用 Java 标准库 `com.sun.net.httpserver.HttpServer` 提供轻量级 REST JSON 接口（支持 CORS 跨域），不依赖任何外部 Web 或 JSON 框架：
+
+- `GET /api/health`：健康检查与数据库连接验证
+- `GET /api/categories`：获取商品分类列表
+- `GET /api/products`：按 `title`、`categoryId`、`status` 筛选商品列表
+- `GET /api/products/{id}`：获取单个商品详情
+- `POST /api/products`：发布新商品
+- `PUT /api/products/{id}`：编辑商品信息或更新状态
+- `DELETE /api/products/{id}`：删除商品
+
+PowerShell 编译并启动服务（从 `拾物集市` 根目录运行，先确保 `backend\lib\` 中有 MySQL JDBC 驱动 JAR 且已配置 `DB_PASSWORD` 或 `db.local.properties`）：
+
+```powershell
+$sources = Get-ChildItem .\backend\src -Recurse -Filter *.java | ForEach-Object FullName
+javac -encoding UTF-8 -d .\backend\out $sources
+java -cp ".\backend\out;.\backend\lib\*" com.campusbazaar.Main
 ```
