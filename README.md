@@ -1,52 +1,61 @@
 # 拾物集市（CampusBazaar）
 
-一个面向校园场景的二手闲置交易网站，使用纯 **Java SE + JDBC + MySQL + 原生 HTML/CSS/JavaScript** 从零实现，适合刚学完 Java SE 的初学者理解和上手完整前后端项目。
+一个面向高校校园场景的二手闲置交易网站，使用纯 **Java SE + `HttpServer` + 原生 JDBC + MySQL + 原生 HTML/CSS/JavaScript** 从零实现，无任何第三方框架依赖，适合刚学完 Java SE 的同学理解完整的前后端与数据库工程。
+
+---
 
 ## 一、技术方案
 
-- **后端语言**：Java SE（推荐 JDK 17 / JDK 21）
-- **HTTP 服务**：Java 标准库自带 `com.sun.net.httpserver.HttpServer`（不依赖 Spring Boot）
-- **数据访问**：原生 JDBC + MySQL 8.0（不依赖 MyBatis）
-- **前端技术**：原生 HTML5 + CSS3 + JavaScript（不依赖 Vue / React）
+- **后端语言**：Java SE（JDK 17+，本机基于 JDK 21 验证）
+- **HTTP 服务**：Java 标准库自带 `com.sun.net.httpserver.HttpServer`（同时托管 `/api/*` 接口与 `frontend/` 静态页面）
+- **数据访问**：原生 JDBC + MySQL 8.0（驱动 `mysql-connector-j-8.x.jar`）
+- **JSON 与密码工具**：纯 Java SE 手写递归下降 JSON 解析/序列化（`JsonUtil`）与 SHA-256 哈希（`PasswordUtil`）
+- **前端技术**：原生 HTML5 + CSS3 + JavaScript（`fetch` API）
 - **版本管理**：Git
 
-## 二、核心功能规划
+---
 
-1. 用户注册、登录、退出（区分普通用户与管理员角色）
-2. 浏览在售商品，支持按商品名称和分类筛选搜索
-3. 查看商品详情（卖家昵称、联系方式、交易地点、状态等）
-4. 卖家发布、编辑、下架自己的商品，并更新商品状态（在售 / 已预订 / 已售出 / 已下架）
-5. 商品收藏与取消收藏
-6. 买家对商品发起购买意向，买卖双方查看并处理意向状态
-7. 管理员下架违规商品、管理商品分类
-8. 本项目暂不做真实在线支付与即时聊天，交易以校内线下沟通为主
+## 二、项目文档索引
+
+- 需求说明文档：[docs/requirements.md](docs/requirements.md)
+- 数据库设计文档：[docs/database-design.md](docs/database-design.md)
+- 后端 HTTP 接口文档：[docs/api.md](docs/api.md)
+
+---
 
 ## 三、项目目录结构
 
 ```text
 拾物集市/
-├─ README.md                       # 项目说明文档
-├─ .gitignore                      # Git 忽略规则
-├─ docs/                           # 项目文档（需求、数据库设计、接口文档）
+├─ README.md                                 # 项目总览与完整运行说明
+├─ .gitignore                                # Git 忽略规则（编译产物、驱动 JAR、本地密码）
+├─ docs/
+│  ├─ requirements.md                        # 需求说明与页面导航地图
+│  ├─ database-design.md                     # 数据库设计、ER 图与表结构说明
+│  └─ api.md                                 # REST HTTP 接口文档
 ├─ database/
-│  └─ schema.sql                   # MySQL 建库建表与初始测试数据脚本
+│  └─ schema.sql                             # MySQL 建库建表与初始测试数据脚本
 ├─ backend/
-│  ├─ lib/                         # 第三方依赖（如 MySQL JDBC 驱动 JAR）
-│  └─ src/
-│     └─ com/campusbazaar/
-│        ├─ common/                # 统一响应结构、自定义异常与工具类
-│        ├─ config/                # 数据库连接配置
-│        ├─ model/                 # 实体类（User、Product、Category 等）
-│        ├─ dao/                   # JDBC 数据库访问层
-│        ├─ service/               # 业务逻辑层
-│        └─ handler/               # HttpServer 接口处理器
+│  ├─ db.local.properties.example            # 本地数据库配置模板
+│  ├─ lib/                                   # 放置 mysql-connector-j-8.x.jar（不提交 Git）
+│  └─ src/com/campusbazaar/
+│     ├─ Main.java                           # HttpServer 服务启动入口
+│     ├─ common/                             # ApiException、ApiResponse、HttpUtil、JsonUtil、Jsonable、PasswordUtil
+│     ├─ config/                             # DatabaseConfig（支持环境变量与 db.local.properties）
+│     ├─ model/                              # User、Category、Product、PurchaseIntent
+│     ├─ dao/                                # UserDao、CategoryDao、ProductDao、FavoriteDao、PurchaseIntentDao
+│     ├─ service/                            # AuthService、CategoryService、ProductService、FavoriteService、PurchaseIntentService
+│     └─ handler/                            # HealthHandler、AuthHandler、CategoryHandler、ProductHandler、FavoriteHandler、IntentHandler、AdminHandler、StaticFileHandler
 └─ frontend/
-   ├─ pages/                       # 各功能页面
-   ├─ css/                         # 页面样式
-   └─ js/                          # 前端交互与接口调用脚本
+   ├─ index.html                             # 集市首页（浏览、搜索、分类/状态筛选）
+   ├─ css/style.css                          # 统一响应式样式
+   ├─ js/                                    # api.js、common.js 及各页面交互脚本
+   └─ pages/                                 # detail.html、publish.html、login.html、register.html、my-products.html、favorites.html、intents.html、admin.html
 ```
 
-## 四、开发阶段进度
+---
+
+## 四、7 个开发阶段完成记录
 
 - [x] **阶段 1**：项目目录、README、`.gitignore`、MySQL 建表脚本
 - [x] **阶段 2**：Java 数据库连接和 JDBC 商品增删改查
@@ -54,90 +63,77 @@
 - [x] **阶段 4**：原生网页前端并调用后端接口
 - [x] **阶段 5**：用户注册登录和权限检查
 - [x] **阶段 6**：收藏、购买意向和管理员功能
-- [ ] **阶段 7**：整理项目文档和完整运行说明
+- [x] **阶段 7**：整理项目文档和完整运行说明
 
-## 五、快速开始（阶段 1：初始化数据库）
+---
 
-在 Windows PowerShell 中进入项目目录后，执行以下命令导入建表脚本（输入你的 MySQL `root` 密码）：
+## 五、Windows 完整运行步骤
+
+### 第 1 步：准备环境与依赖
+1. 确认已安装 **JDK 17+**、**MySQL 8.0**、**Git**。
+2. 将 `mysql-connector-j-8.x.jar` 放入 `backend/lib/` 目录。
+
+### 第 2 步：初始化 MySQL 数据库
+确保 Windows 中 `MySQL80` 服务已启动，进入 `拾物集市` 目录后登录 MySQL 并导入脚本（使用相对路径避免中文目录路径报错）：
 
 ```powershell
-Get-Content -Encoding UTF8 .\database\schema.sql | mysql -u root -p --default-character-set=utf8mb4
+cd "D:\桌面\个人知识库\JAVA+AI\拾物集市"
+mysql -u root -p --default-character-set=utf8mb4
 ```
 
-验证建表是否成功：
+在 `mysql>` 提示符中依次执行：
 
-```powershell
-mysql -u root -p --default-character-set=utf8mb4 -e "USE campus_bazaar; SHOW TABLES; SELECT id, title, price, status FROM products;"
+```sql
+SOURCE database/schema.sql
+USE campus_bazaar;
+SHOW TABLES;
+exit;
 ```
 
-## 六、阶段 2：JDBC 数据库连接与商品 DAO
+### 第 3 步：配置本地数据库连接
+复制 `backend/db.local.properties.example` 为 `backend/db.local.properties`（或放在项目根目录 `db.local.properties`），填好你的 MySQL 密码：
 
-后端使用 JDK 17 或更高版本。下载 MySQL Connector/J 并将其 JAR 放入 `backend/lib/`（依赖不提交到 Git）。数据库配置优先读取环境变量 `DB_URL`、`DB_USER`、`DB_PASSWORD`，其次读取项目根目录的 `db.local.properties`；可复制 `backend/db.local.properties.example` 到根目录并修改密码。未配置密码时默认为空。
-
-`DatabaseConfig.getConnection()` 提供 JDBC 连接；`ProductDao` 提供 `create`、`findById`、`findAll`、`search`、`update`、`deleteById` 操作。商品写入需提供已存在的 `sellerId` 和 `categoryId`，以满足数据库外键约束。DAO 不关闭调用方资源以外的对象；每个操作自行关闭连接、语句和结果集。
-
-PowerShell 编译示例（从项目根目录运行）：
-
-```powershell
-$sources = Get-ChildItem .\backend\src -Recurse -Filter *.java | ForEach-Object FullName
-javac -encoding UTF-8 -d .\backend\out $sources
+```properties
+db.url=jdbc:mysql://localhost:3306/campus_bazaar?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+db.user=root
+db.password=你的MySQL密码
 ```
 
-## 七、阶段 3：`HttpServer` 后端接口
+> 也可以不写配置文件，直接在终端设置环境变量：`$env:DB_PASSWORD="你的MySQL密码"`（环境变量优先级高于配置文件）。
 
-使用 Java 标准库 `com.sun.net.httpserver.HttpServer` 提供轻量级 REST JSON 接口（支持 CORS 跨域），不依赖任何外部 Web 或 JSON 框架：
-
-- `GET /api/health`：健康检查与数据库连接验证
-- `GET /api/categories`：获取商品分类列表
-- `GET /api/products`：按 `title`、`categoryId`、`status` 筛选商品列表
-- `GET /api/products/{id}`：获取单个商品详情
-- `POST /api/products`：发布新商品
-- `PUT /api/products/{id}`：编辑商品信息或更新状态
-- `DELETE /api/products/{id}`：删除商品
-
-PowerShell 编译并启动服务（从 `拾物集市` 根目录运行，先确保 `backend\lib\` 中有 MySQL JDBC 驱动 JAR 且已配置 `DB_PASSWORD` 或 `db.local.properties`）：
+### 第 4 步：编译并启动后端服务
 
 ```powershell
+cd "D:\桌面\个人知识库\JAVA+AI\拾物集市"
 $sources = Get-ChildItem .\backend\src -Recurse -Filter *.java | ForEach-Object FullName
 javac -encoding UTF-8 -d .\backend\out $sources
 java -cp ".\backend\out;.\backend\lib\*" com.campusbazaar.Main
 ```
 
-## 八、阶段 4：原生网页前端并调用后端接口
+看到控制台输出 `拾物集市（CampusBazaar）服务已启动！` 即表示启动成功（若 8080 端口被占用，启动前可执行 `$env:SERVER_PORT="8081"`）。
 
-前端采用纯原生 HTML5 + CSS3 + JavaScript（位于 `frontend/` 目录），并由 `Main.java` 挂载的 `StaticFileHandler` 直接提供访问：
+### 第 5 步：打开浏览器体验完整功能
 
-- `frontend/index.html`：商品浏览首页，支持关键词搜索、分类筛选与状态筛选
-- `frontend/pages/detail.html`：商品详情页，支持快捷修改状态、跳转编辑与删除商品
-- `frontend/pages/publish.html`：发布新商品与编辑已有商品页（通过 `?id=` 切换编辑模式）
-- `frontend/js/api.js`：基于原生 `fetch` 封装所有 `/api/*` 请求与错误提示
+直接在 Chrome / Edge 访问：
+**`http://localhost:8080/`**
 
-启动 `Main.java` 后，直接在浏览器打开 `http://localhost:8080/` 即可体验完整页面。
+可使用以下内置测试账号（密码均为 `123456`），也可自行注册新账号：
 
-## 九、阶段 5：用户注册登录与权限检查
+| 用户名 | 密码 | 角色 | 用途 |
+| :--- | :--- | :--- | :--- |
+| `zhangsan` | `123456` | 普通用户 | 发布商品、管理自己的发布、作为买家/卖家体验购买意向 |
+| `lisi` | `123456` | 普通用户 | 收藏商品、对商品发起购买意向、验证跨用户权限隔离 |
+| `admin` | `123456` | 管理员 | 访问「管理后台」，增删改分类、下架违规商品或恢复在售 |
 
-1. **认证接口**（位于 `AuthHandler` / `AuthService`，使用 SHA-256 校验密码并签发内存 Bearer Token）：
-   - `POST /api/auth/register`：注册普通用户（自动登录）
-   - `POST /api/auth/login`：用户登录
-   - `POST /api/auth/logout`：退出登录
-   - `GET /api/auth/me`：获取当前登录用户信息
-2. **权限校验**：
-   - 浏览商品与详情无需登录；
-   - 发布商品（`POST /api/products`）要求已登录，卖家自动绑定当前用户；
-   - 修改、改状态、删除商品（`PUT` / `DELETE /api/products/{id}`）要求是商品发布者本人或管理员（`ADMIN`），否则返回 `403`。
-3. **新增页面**：`frontend/pages/login.html`、`frontend/pages/register.html`、`frontend/pages/my-products.html`。
+---
 
-## 十、阶段 6：收藏、购买意向和管理员功能
+## 六、常见问题快速排查
 
-1. **商品收藏接口**（`FavoriteHandler` / `FavoriteService`）：
-   - `GET /api/favorites`：查看我的收藏列表
-   - `GET /api/favorites/{productId}`：查询是否已收藏
-   - `POST /api/favorites/{productId}` / `DELETE /api/favorites/{productId}`：收藏与取消收藏
-2. **购买意向接口**（`IntentHandler` / `PurchaseIntentService`）：
-   - `GET /api/intents?type=sent|received`：查看我发起的或我收到的购买意向
-   - `POST /api/intents`：买家对在售商品发起购买意向
-   - `PUT /api/intents/{id}/status`：卖家同意预订（商品同步为 `RESERVED`）、拒绝、确认成交（商品同步为 `SOLD`），或买家取消意向
-3. **管理员功能**（`CategoryHandler` + `AdminHandler`）：
-   - `POST` / `PUT` / `DELETE /api/categories`：管理员新增、修改、删除商品分类
-   - `POST /api/admin/products/{id}/off-shelf` / `restore`：管理员下架违规商品（记录下架原因）或恢复在售
-4. **新增页面**：`frontend/pages/favorites.html`、`frontend/pages/intents.html`、`frontend/pages/admin.html`。
+1. **页面提示 `Access denied for user 'root'@'localhost' (using password: NO)`**
+   - 检查 `backend/db.local.properties` 是否存在且文件名没有多出 `.txt` 后缀，或检查 `$env:DB_PASSWORD` 是否已设置，修改后需重启 `Main.java`。
+2. **`No suitable driver found for jdbc:mysql://...`**
+   - 运行 `java` 时必须带上 `-cp ".\backend\out;.\backend\lib\*"`，且确认 `backend\lib\` 中存在 `mysql-connector-j-*.jar`。
+3. **重启后端后页面需要重新登录**
+   - `AuthService` 使用内存 `ConcurrentHashMap` 保存登录 Token，重启 Java 进程后会话会清空，重新登录即可。
+4. **删除商品或分类提示 HTTP `409`**
+   - 说明该记录已被收藏、购买意向或商品外键引用：商品请改用「下架（`OFF_SHELF`）」，分类需先迁移或清理所属商品后再删除。
