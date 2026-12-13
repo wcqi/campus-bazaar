@@ -25,16 +25,28 @@ public final class DatabaseConfig {
 
     private static Properties loadProperties() {
         Properties properties = new Properties();
-        // 配置文件按程序启动时的当前工作目录查找；文件不存在时使用默认值。
-        Path path = Path.of("db.local.properties");
-        if (Files.isRegularFile(path)) {
+        // 依次从当前工作目录、backend/ 子目录查找本地配置文件，兼容从项目根目录或 backend 目录启动
+        Path path = resolveConfigPath();
+        if (path != null) {
             try (InputStream input = Files.newInputStream(path)) {
                 properties.load(input);
             } catch (IOException e) {
-                throw new IllegalStateException("无法读取 db.local.properties", e);
+                throw new IllegalStateException("无法读取 " + path, e);
             }
         }
         return properties;
+    }
+
+    private static Path resolveConfigPath() {
+        Path direct = Path.of("db.local.properties");
+        if (Files.isRegularFile(direct)) {
+            return direct;
+        }
+        Path inBackend = Path.of("backend", "db.local.properties");
+        if (Files.isRegularFile(inBackend)) {
+            return inBackend;
+        }
+        return null;
     }
 
     private static String setting(String env, String property, String fallback) {
