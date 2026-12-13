@@ -9,6 +9,14 @@
     OFF_SHELF: "已下架",
   };
 
+  const INTENT_STATUS_TEXT = {
+    PENDING: "待卖家确认",
+    ACCEPTED: "卖家已同意",
+    REJECTED: "卖家已拒绝",
+    CANCELLED: "买家已取消",
+    COMPLETED: "交易已完成",
+  };
+
   function isSubPage() {
     return global.location.pathname.includes("/pages/");
   }
@@ -36,6 +44,10 @@
 
   function formatStatus(status) {
     return STATUS_TEXT[status] || status || "未知";
+  }
+
+  function formatIntentStatus(status) {
+    return INTENT_STATUS_TEXT[status] || status || "未知";
   }
 
   function formatPrice(price) {
@@ -91,8 +103,14 @@
     }
 
     const adminTag = user.role === "ADMIN" ? `<span class="role-tag">管理员</span>` : "";
+    const adminLink = user.role === "ADMIN"
+      ? `<a class="nav-link" href="${pageUrl("admin.html")}">管理后台</a>`
+      : "";
     containerEl.innerHTML = `
+      <a class="nav-link" href="${pageUrl("favorites.html")}">我的收藏</a>
+      <a class="nav-link" href="${pageUrl("intents.html")}">购买意向</a>
       <a class="nav-link" href="${pageUrl("my-products.html")}">我的发布</a>
+      ${adminLink}
       <span class="user-chip">${escapeHtml(user.nickname || user.username)}${adminTag}</span>
       <button type="button" id="logoutNavBtn" class="btn btn-secondary btn-sm">退出</button>`;
 
@@ -164,10 +182,12 @@
 
   global.CampusCommon = {
     STATUS_TEXT,
+    INTENT_STATUS_TEXT,
     homeUrl,
     pageUrl,
     escapeHtml,
     formatStatus,
+    formatIntentStatus,
     formatPrice,
     showAlert,
     hideAlert,

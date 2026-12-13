@@ -83,6 +83,18 @@ public final class JsonUtil {
         throw new ApiException(400, fieldLabel + "格式不正确");
     }
 
+    /** 安全读取 Integer 字段；支持 JSON 数字或纯数字字符串。 */
+    public static Integer getInt(Map<String, Object> map, String key, String fieldLabel) {
+        Long val = getLong(map, key, fieldLabel);
+        if (val == null) {
+            return null;
+        }
+        if (val < Integer.MIN_VALUE || val > Integer.MAX_VALUE) {
+            throw new ApiException(400, fieldLabel + "超出整数范围");
+        }
+        return val.intValue();
+    }
+
     /** 安全读取 BigDecimal 金额字段；支持 JSON 数字或数字字符串。 */
     public static BigDecimal getBigDecimal(Map<String, Object> map, String key, String fieldLabel) {
         Object val = map.get(key);

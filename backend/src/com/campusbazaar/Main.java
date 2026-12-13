@@ -1,12 +1,18 @@
 package com.campusbazaar;
 
+import com.campusbazaar.handler.AdminHandler;
 import com.campusbazaar.handler.AuthHandler;
 import com.campusbazaar.handler.CategoryHandler;
+import com.campusbazaar.handler.FavoriteHandler;
 import com.campusbazaar.handler.HealthHandler;
+import com.campusbazaar.handler.IntentHandler;
 import com.campusbazaar.handler.ProductHandler;
 import com.campusbazaar.handler.StaticFileHandler;
 import com.campusbazaar.service.AuthService;
+import com.campusbazaar.service.CategoryService;
+import com.campusbazaar.service.FavoriteService;
 import com.campusbazaar.service.ProductService;
+import com.campusbazaar.service.PurchaseIntentService;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
@@ -26,6 +32,9 @@ public class Main {
         int port = resolvePort();
         AuthService authService = new AuthService();
         ProductService productService = new ProductService();
+        CategoryService categoryService = new CategoryService();
+        FavoriteService favoriteService = new FavoriteService();
+        PurchaseIntentService intentService = new PurchaseIntentService();
 
         // 创建监听指定端口的 HttpServer，backlog=0 表示使用系统默认连接队列长度
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
@@ -33,8 +42,11 @@ public class Main {
         // 注册各功能路由；注意 /api/products 会同时匹配 /api/products 和 /api/products/{id}
         server.createContext("/api/health", new HealthHandler());
         server.createContext("/api/auth", new AuthHandler(authService));
-        server.createContext("/api/categories", new CategoryHandler(productService));
+        server.createContext("/api/categories", new CategoryHandler(categoryService, authService));
         server.createContext("/api/products", new ProductHandler(productService, authService));
+        server.createContext("/api/favorites", new FavoriteHandler(favoriteService, authService));
+        server.createContext("/api/intents", new IntentHandler(intentService, authService));
+        server.createContext("/api/admin", new AdminHandler(productService, authService));
 
         // 挂载原生前端静态页面，启动后端后可直接访问 http://localhost:port
         Path frontendDir = resolveFrontendDir();

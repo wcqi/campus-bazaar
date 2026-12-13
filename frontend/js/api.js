@@ -194,5 +194,83 @@
     deleteProduct(id) {
       return request(`/products/${encodeURIComponent(id)}`, { method: "DELETE" });
     },
+
+    /** 查询当前用户收藏的所有商品。 */
+    listFavorites() {
+      return request("/favorites");
+    },
+
+    /** 检查当前用户是否已收藏某商品。 */
+    checkFavorite(productId) {
+      return request(`/favorites/${encodeURIComponent(productId)}`);
+    },
+
+    /** 收藏商品。 */
+    addFavorite(productId) {
+      return request(`/favorites/${encodeURIComponent(productId)}`, { method: "POST" });
+    },
+
+    /** 取消收藏商品。 */
+    removeFavorite(productId) {
+      return request(`/favorites/${encodeURIComponent(productId)}`, { method: "DELETE" });
+    },
+
+    /** 查询我发起的购买意向。 */
+    listSentIntents() {
+      return request("/intents?type=sent");
+    },
+
+    /** 查询我收到的购买意向。 */
+    listReceivedIntents() {
+      return request("/intents?type=received");
+    },
+
+    /** 查询指定商品的购买意向。 */
+    listProductIntents(productId) {
+      return request(`/intents?productId=${encodeURIComponent(productId)}`);
+    },
+
+    /** 发起购买意向。 */
+    createIntent(intentData) {
+      return request("/intents", { method: "POST", body: intentData });
+    },
+
+    /** 更新购买意向状态（ACCEPTED / REJECTED / CANCELLED / COMPLETED）。 */
+    updateIntentStatus(intentId, status) {
+      return request(`/intents/${encodeURIComponent(intentId)}/status`, {
+        method: "PUT",
+        body: { status },
+      });
+    },
+
+    /** 管理员新增分类。 */
+    createCategory(categoryData) {
+      return request("/categories", { method: "POST", body: categoryData });
+    },
+
+    /** 管理员编辑分类。 */
+    updateCategory(id, categoryData) {
+      return request(`/categories/${encodeURIComponent(id)}`, { method: "PUT", body: categoryData });
+    },
+
+    /** 管理员删除分类。 */
+    deleteCategory(id) {
+      return request(`/categories/${encodeURIComponent(id)}`, { method: "DELETE" });
+    },
+
+    /** 管理员违规下架商品。 */
+    adminOffShelfProduct(productId, reason) {
+      return request(`/admin/products/${encodeURIComponent(productId)}/off-shelf`, {
+        method: "POST",
+        body: { reason },
+      });
+    },
+
+    /** 管理员恢复商品在售。 */
+    adminRestoreProduct(productId) {
+      return request(`/admin/products/${encodeURIComponent(productId)}/restore`, {
+        method: "POST",
+      });
+    },
   };
 })(window);

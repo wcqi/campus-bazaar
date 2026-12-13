@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>购买意向 - 拾物集市（CampusBazaar）</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-badge">拾</span>
+        <span>拾物集市 · CampusBazaar</span>
+      </a>
+      <nav class="nav-actions">
+        <a class="nav-link" href="../index.html">浏览商品</a>
+        <a class="btn btn-primary btn-sm" href="publish.html">+ 发布闲置</a>
+        <span id="authNav" class="auth-nav"></span>
+        <span id="healthBadge" class="status-pill">● 检查服务中...</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="breadcrumb">
+      <a href="../index.html">← 返回商品列表</a>
+    </div>
+
+    <div class="toolbar-meta">
+      <h1 style="margin:0; font-size:1.35rem;">购买意向管理</h1>
+      <span id="resultCount"></span>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="sent">我发起的购买意向</button>
+      <button type="button" class="tab-btn" data-tab="received">我收到的购买意向（卖家处理）</button>
+    </div>
+
+    <div id="pageAlert" class="alert hidden"></div>
+
+    <section id="intentList" class="intent-list"></section>
+  </main>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/intents.js"></script>
+</body>
+</html>

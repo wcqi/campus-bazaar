@@ -195,6 +195,46 @@ public class ProductService {
         }
     }
 
+    /** 管理员下架违规商品（强制要求填写下架原因）。 */
+    public Product adminOffShelfProduct(long id, String rawReason, User adminUser) {
+        if (adminUser == null || !adminUser.isAdmin()) {
+            throw new ApiException(403, "仅管理员可执行违规下架操作");
+        }
+        String reason = trimToNull(rawReason);
+        if (reason == null) {
+            throw new ApiException(400, "请填写违规下架原因");
+        }
+        if (reason.length() > 255) {
+            throw new ApiException(400, "下架原因长度不能超过 255 个字符");
+        }
+
+        Product existing = getProductById(id);
+        existing.setStatus("OFF_SHELF");
+        existing.setOffShelfReason(reason);
+        try {
+            productDao.update(existing);
+            return getProductById(id);
+        } catch (SQLException e) {
+            throw new ApiException(500, "管理员下架商品失败: " + e.getMessage(), e);
+        }
+    }
+
+    /** 管理员恢复商品为在售状态并清空下架原因。 */
+    public Product adminRestoreProduct(long id, User adminUser) {
+        if (adminUser == null || !adminUser.isAdmin()) {
+            throw new ApiException(403, "仅管理员可执行恢复上架操作");
+        }
+        Product existing = getProductById(id);
+        existing.setStatus("ON_SALE");
+        existing.setOffShelfReason(null);
+        try {
+            productDao.update(existing);
+            return getProductById(id);
+        } catch (SQLException e) {
+            throw new ApiException(500, "管理员恢复商品失败: " + e.getMessage(), e);
+        }
+    }
+
     private static void ensureOwnerOrAdmin(Product product, User currentUser, String deniedMessage) {
         if (currentUser == null) {
             throw new ApiException(401, "请先登录后再操作");

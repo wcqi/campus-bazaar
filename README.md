@@ -53,7 +53,7 @@
 - [x] **阶段 3**：`HttpServer` 后端接口
 - [x] **阶段 4**：原生网页前端并调用后端接口
 - [x] **阶段 5**：用户注册登录和权限检查
-- [ ] **阶段 6**：收藏、购买意向和管理员功能
+- [x] **阶段 6**：收藏、购买意向和管理员功能
 - [ ] **阶段 7**：整理项目文档和完整运行说明
 
 ## 五、快速开始（阶段 1：初始化数据库）
@@ -126,3 +126,18 @@ java -cp ".\backend\out;.\backend\lib\*" com.campusbazaar.Main
    - 发布商品（`POST /api/products`）要求已登录，卖家自动绑定当前用户；
    - 修改、改状态、删除商品（`PUT` / `DELETE /api/products/{id}`）要求是商品发布者本人或管理员（`ADMIN`），否则返回 `403`。
 3. **新增页面**：`frontend/pages/login.html`、`frontend/pages/register.html`、`frontend/pages/my-products.html`。
+
+## 十、阶段 6：收藏、购买意向和管理员功能
+
+1. **商品收藏接口**（`FavoriteHandler` / `FavoriteService`）：
+   - `GET /api/favorites`：查看我的收藏列表
+   - `GET /api/favorites/{productId}`：查询是否已收藏
+   - `POST /api/favorites/{productId}` / `DELETE /api/favorites/{productId}`：收藏与取消收藏
+2. **购买意向接口**（`IntentHandler` / `PurchaseIntentService`）：
+   - `GET /api/intents?type=sent|received`：查看我发起的或我收到的购买意向
+   - `POST /api/intents`：买家对在售商品发起购买意向
+   - `PUT /api/intents/{id}/status`：卖家同意预订（商品同步为 `RESERVED`）、拒绝、确认成交（商品同步为 `SOLD`），或买家取消意向
+3. **管理员功能**（`CategoryHandler` + `AdminHandler`）：
+   - `POST` / `PUT` / `DELETE /api/categories`：管理员新增、修改、删除商品分类
+   - `POST /api/admin/products/{id}/off-shelf` / `restore`：管理员下架违规商品（记录下架原因）或恢复在售
+4. **新增页面**：`frontend/pages/favorites.html`、`frontend/pages/intents.html`、`frontend/pages/admin.html`。
